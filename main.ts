@@ -11,15 +11,15 @@ const CANDIDATES: Candidate[] = [
   { line: "My ergonomic chair was delivered to the fourth floor, and I refuse to do a standup without lumbar support.", premise: "ergonomic chair" },
   { line: "My calendar booked this meeting in a timezone that doesn't exist, so I have been waiting for it since Tuesday.", premise: "calendar bug" },
   { line: "The printer and I had a standoff over a jam it caused, and neither of us was willing to escalate.", premise: "printer" },
-  { line: "The lift stopped at every floor to let out a man who kept pressing the wrong button, and I respected his journey.", premise: "lift" },
+  { line: "My badge was reissued in a font the scanner cannot read, so I stood outside while IT and HR settled whose fault I was.", premise: "badge" },
   { line: "A man with a ladder blocked the whole lobby, and there was no lawful way around him.", premise: "ladder" },
   { line: "The office plant needed water and I am the only one who notices, so I stayed until it stopped looking sad.", premise: "office plant" },
-  { line: "The biometric scanner rejected my thumb nine times and then locked the door out of what I can only call spite.", premise: "biometric scanner" },
+  { line: "I was on time for the wrong building, and the security guard agreed it was a very convincing wrong building.", premise: "wrong building" },
   { line: "I was already inside, but the fire drill marched me out to the car park and would not let me back in.", premise: "fire drill" },
 ];
 
 const BANNED = ["alarm", "traffic", "snooze", "dog ate", "overslept", "oversleep"];
-const TAILS = ["which meant", "so basically", "because that", "if that makes sense", "to be fair"];
+const TAILS = ["which meant", "so basically", "because that", "if that makes sense", "to be fair", "became clear"];
 const HEDGES = ["lol", "haha", "my bad", "so sorry", "oops", "kinda", "literally", "honestly"];
 
 // Premise keywords that must actually show up in the line, so the note can't lie.
@@ -30,10 +30,10 @@ const PREMISE_WORDS: Record<string, string[]> = {
   "ergonomic chair": ["ergonomic", "lumbar"],
   "calendar bug": ["calendar", "timezone"],
   printer: ["printer", "standoff"],
-  lift: ["lift", "floors"],
+  badge: ["badge", "font"],
+  "wrong building": ["wrong building", "convincing"],
   ladder: ["ladder", "lawful"],
   "office plant": ["plant", "water"],
-  "biometric scanner": ["biometric", "thumb"],
   "fire drill": ["fire drill", "car park"],
 };
 
@@ -72,7 +72,9 @@ function score(c: Candidate): { total: number; why: string[] } {
   } else {
     total += 8;
     if (len >= 90) total += 4;
-    why.push(`length +${len >= 90 ? 12 : 8}`);
+    if (len >= 110 && len <= 145) total += 4; // room for the joke without padding
+    const lenBonus = 8 + (len >= 90 ? 4 : 0) + (len >= 110 && len <= 145 ? 4 : 0);
+    why.push(`length +${lenBonus}`);
   }
 
   // Straight face: no shouting, no questions, no slang, no hedging.
